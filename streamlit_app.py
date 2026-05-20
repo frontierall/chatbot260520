@@ -1,11 +1,26 @@
 import streamlit as st
 from openai import OpenAI
 
+st.set_page_config(
+    page_title="건강 정보 챗봇",
+    page_icon="💪",
+)
+
 st.title("💪 건강 정보 챗봇")
+
 st.write(
-    "생활 습관, 운동, 식습관, 건강 관리에 대해 쉽게 안내해주는 챗봇입니다. "
+    "생활 습관, 운동, 식습관, 수면, 스트레스 관리에 대해 쉽게 안내해주는 챗봇입니다. "
     "단, 이 챗봇은 의사의 진단이나 처방을 대신하지 않습니다."
 )
+
+with st.sidebar:
+    st.header("🩺 건강 챗봇 안내")
+    st.write("이 챗봇은 건강 정보를 쉽게 설명해주는 도우미입니다.")
+    st.warning("⚠️ 심한 증상이나 응급 상황은 즉시 병원 또는 응급실에 문의하세요.")
+
+    if st.button("🗑️ 대화 초기화"):
+        st.session_state.messages = []
+        st.rerun()
 
 openai_api_key = st.text_input("OpenAI API Key", type="password")
 
@@ -14,7 +29,7 @@ if not openai_api_key:
 else:
     client = OpenAI(api_key=openai_api_key)
 
-    if "messages" not in st.session_state:
+    if "messages" not in st.session_state or not st.session_state.messages:
         st.session_state.messages = [
             {
                 "role": "system",
@@ -36,7 +51,11 @@ else:
 답변 스타일:
 - 한국어로 답한다.
 - 초보자도 이해하기 쉽게 설명한다.
-- 핵심을 먼저 말하고, 실천 방법을 3~5개 정도 제안한다.
+- 핵심을 먼저 말한다.
+- 실천 방법을 3~5개 정도 제안한다.
+- 적절한 이모티콘을 활용해 친근하게 설명한다.
+- 제목이나 핵심 항목 앞에 이모티콘을 붙여 가독성을 높인다.
+- 너무 과도한 이모티콘 사용은 피한다.
 """
             }
         ]
@@ -47,7 +66,9 @@ else:
                 st.markdown(message["content"])
 
     if prompt := st.chat_input("건강에 대해 궁금한 점을 입력하세요."):
-        st.session_state.messages.append({"role": "user", "content": prompt})
+        st.session_state.messages.append(
+            {"role": "user", "content": prompt}
+        )
 
         with st.chat_message("user"):
             st.markdown(prompt)
